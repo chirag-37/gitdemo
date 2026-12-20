@@ -17,5 +17,11 @@ jobs:
         with:
           python-version: '3.14'
 
+      - name: Install Dependencies
+        run: python -m pip install pytest
+
       - name: Run Python Application
         run: python app.py
+
+      - name: Run Automated Tests
+        run: python -m pytest -v
