@@ -26,12 +26,33 @@ jobs:
       - name: Run Automated Tests
         run: python -m pytest -v
 
-      - name: Run Trivy Security Scan
+      - name: Generate Trivy JSON Report
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: 'fs'
           scan-ref: '.'
           scanners: 'vuln'
-          format: 'table'
+          format: 'json'
+          output: 'trivy-report.json'
           severity: 'LOW,MEDIUM,HIGH,CRITICAL'
           exit-code: '0'
+
+      - name: Generate Trivy SARIF Report
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'vuln'
+          format: 'sarif'
+          output: 'trivy-report.sarif'
+          severity: 'LOW,MEDIUM,HIGH,CRITICAL'
+          exit-code: '0'
+
+      - name: Upload Security Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-security-reports
+          path: |
+            trivy-report.json
+            trivy-report.sarif
+          if-no-files-found: error
