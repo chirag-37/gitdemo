@@ -55,4 +55,32 @@ jobs:
           path: |
             trivy-report.json
             trivy-report.sarif
+            sbom.cdx.json
           if-no-files-found: error
+
+      - name: Trivy secret scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'secret'
+          format: 'table'
+          exit-code: '0'     
+
+      - name: Trivy misconfig scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with: 
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'misconfig'
+          format: 'table'
+          exit-code: '0'
+
+      - name: Generate SBOM
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'cyclonedx'
+          output: 'sbom.cdx.json'
+          exit-code: '0'      
